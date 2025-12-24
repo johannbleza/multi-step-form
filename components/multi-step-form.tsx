@@ -58,6 +58,22 @@ export function MultiStepForm({
   const isLastStep = currentStep === totalSteps - 1;
   const showTermsOnCurrentStep = isLastStep && config.showTermsCheckbox;
 
+  // Get sections for progress display
+  const sections = useMemo(() => config.sections || [], [config.sections]);
+  const hasSections = sections.length > 0;
+
+  // Find current section index based on current step's section
+  const currentSectionIndex = useMemo(() => {
+    if (!hasSections || !currentStepConfig?.section) return 0;
+    return sections.findIndex((s) => s.id === currentStepConfig.section);
+  }, [hasSections, currentStepConfig?.section, sections]);
+
+  // Get current section config for mobile display
+  const currentSection = currentStepConfig?.section;
+  const currentSectionConfig = hasSections
+    ? sections.find((s) => s.id === currentSection)
+    : undefined;
+
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues,
@@ -141,12 +157,26 @@ export function MultiStepForm({
   };
 
   // Handle field value change
-  const handleFieldChange = (value: unknown) => {
+  const handleFieldChange = async (value: unknown) => {
     const fieldName = getCurrentFieldName();
     if (fieldName) {
       setValue(fieldName as keyof typeof formData, value, {
         shouldValidate: true,
       });
+
+      // Auto-advance for single-select-cards and yes-no
+      if (
+        currentStepConfig?.type === "single-select-cards" ||
+        currentStepConfig?.type === "yes-no"
+      ) {
+        // Wait a brief moment for the selection animation
+        setTimeout(async () => {
+          const isValid = await validateStep();
+          if (isValid && currentStep < totalSteps - 1) {
+            setCurrentStep(currentStep + 1);
+          }
+        }, 200);
+      }
     }
   };
 
@@ -185,50 +215,117 @@ export function MultiStepForm({
 
   return (
     <div className="w-full px-4">
-      {/* Progress Section - Step Indicators */}
+      {/* Progress Section - Section or Step Indicators */}
       <div className="mb-10">
-        <div className="relative flex items-center justify-between">
-          {/* Connecting line (background) */}
-          <div className="absolute left-0 right-0 top-5 h-0.5 bg-border" />
+        {hasSections ? (
+          <>
+            {/* Section-based progress */}
+            <div className="relative flex items-center justify-between">
+              {/* Connecting line (background) */}
+              <div className="absolute left-0 right-0 top-5 h-0.5 bg-border" />
 
-          {/* Connecting line (progress) */}
-          <div
-            className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-500"
-            style={{
-              width: `${(currentStep / (totalSteps - 1)) * 100}%`,
-            }}
-          />
-
-          {/* Step circles */}
-          {activeSteps.map((step, index) => (
-            <div
-              key={step.id}
-              className="relative z-10 flex flex-col items-center"
-            >
+              {/* Connecting line (progress) */}
               <div
-                className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300",
-                  index < currentStep
-                    ? "bg-primary border-primary text-primary-foreground"
-                    : index === currentStep
-                    ? "bg-background border-primary text-primary"
-                    : "bg-background border-border text-muted-foreground"
-                )}
-              >
-                {index < currentStep ? (
-                  <CheckIcon className="w-5 h-5" />
-                ) : (
-                  index + 1
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+                className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-500"
+                style={{
+                  width:
+                    sections.length > 1
+                      ? `${
+                          (currentSectionIndex / (sections.length - 1)) * 100
+                        }%`
+                      : "100%",
+                }}
+              />
 
-        {/* Step label */}
-        <p className="text-center text-sm text-muted-foreground mt-4">
-          Step {currentStep + 1} of {totalSteps}
-        </p>
+              {/* Section circles */}
+              {sections.map((section, index) => (
+                <div
+                  key={section.id}
+                  className="relative z-10 flex flex-col items-center"
+                >
+                  <div
+                    className={cn(
+                      "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300",
+                      index < currentSectionIndex
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : index === currentSectionIndex
+                        ? "bg-background border-primary text-primary"
+                        : "bg-background border-border text-muted-foreground"
+                    )}
+                  >
+                    {index < currentSectionIndex ? (
+                      <CheckIcon className="w-5 h-5" />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      "text-xs mt-2 font-medium text-center  hidden sm:block",
+                      index <= currentSectionIndex
+                        ? "text-primary"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {section.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Current section label (mobile) */}
+            <p className="text-center text-sm text-muted-foreground mt-4 sm:hidden">
+              {currentSectionConfig?.name ||
+                `Section ${currentSectionIndex + 1}`}
+            </p>
+          </>
+        ) : (
+          <>
+            {/* Step-based progress (fallback when no sections) */}
+            <div className="relative flex items-center justify-between">
+              {/* Connecting line (background) */}
+              <div className="absolute left-0 right-0 top-5 h-0.5 bg-border" />
+
+              {/* Connecting line (progress) */}
+              <div
+                className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-500"
+                style={{
+                  width: `${(currentStep / (totalSteps - 1)) * 100}%`,
+                }}
+              />
+
+              {/* Step circles */}
+              {activeSteps.map((step, index) => (
+                <div
+                  key={step.id}
+                  className="relative z-10 flex flex-col items-center"
+                >
+                  <div
+                    className={cn(
+                      "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300",
+                      index < currentStep
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : index === currentStep
+                        ? "bg-background border-primary text-primary"
+                        : "bg-background border-border text-muted-foreground"
+                    )}
+                  >
+                    {index < currentStep ? (
+                      <CheckIcon className="w-5 h-5" />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Step label */}
+            <p className="text-center text-sm text-muted-foreground mt-4">
+              Step {currentStep + 1} of {totalSteps}
+            </p>
+          </>
+        )}
       </div>
 
       {/* Form Content */}
@@ -236,7 +333,7 @@ export function MultiStepForm({
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={(e) => {
           // Prevent Enter key from submitting form unless on last step
-          if (e.key === 'Enter' && currentStep < totalSteps - 1) {
+          if (e.key === "Enter" && currentStep < totalSteps - 1) {
             e.preventDefault();
           }
         }}
@@ -259,45 +356,63 @@ export function MultiStepForm({
         />
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between gap-4 pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handlePrevious}
-            disabled={currentStep === 0}
-            className="h-12 px-6"
-          >
-            <ChevronLeftIcon className="w-4 h-4 mr-2" />
-            Back
-          </Button>
-
-          {currentStep < totalSteps - 1 ? (
+        {currentStepConfig?.type === "single-select-cards" ||
+        currentStepConfig?.type === "yes-no" ? (
+          // Only show Back button for single-select-cards and yes-no
+          <div className="flex justify-start gap-4 pt-4">
             <Button
               type="button"
-              onClick={handleNext}
-              disabled={!checkStepValid()}
-              className="h-12 px-6 flex-1 sm:flex-none sm:min-w-35"
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={currentStep === 0}
+              className="h-12 px-6"
             >
-              Continue
-              <ChevronRightIcon className="w-4 h-4 ml-2" />
+              <ChevronLeftIcon className="w-4 h-4 mr-2" />
+              Back
             </Button>
-          ) : (
+          </div>
+        ) : (
+          // Show both Back and Continue/Submit for other step types
+          <div className="flex justify-between gap-4 pt-4">
             <Button
-              type="submit"
-              disabled={isSubmitting || !checkStepValid()}
-              className="h-12 px-8 flex-1 sm:flex-none sm:min-w-35"
+              type="button"
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={currentStep === 0}
+              className="h-12 px-6"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2Icon className="w-4 h-4 mr-2 animate-spin" />
-                  Submitting...
-                </>
-              ) : (
-                config.submitButtonText || "Submit"
-              )}
+              <ChevronLeftIcon className="w-4 h-4 mr-2" />
+              Back
             </Button>
-          )}
-        </div>
+
+            {currentStep < totalSteps - 1 ? (
+              <Button
+                type="button"
+                onClick={handleNext}
+                disabled={!checkStepValid()}
+                className="h-12 px-6 flex-1 sm:flex-none sm:min-w-35"
+              >
+                Continue
+                <ChevronRightIcon className="w-4 h-4 ml-2" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                disabled={isSubmitting || !checkStepValid()}
+                className="h-12 px-8 flex-1 sm:flex-none sm:min-w-35"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2Icon className="w-4 h-4 mr-2 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  config.submitButtonText || "Submit"
+                )}
+              </Button>
+            )}
+          </div>
+        )}
       </form>
     </div>
   );

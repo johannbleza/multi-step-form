@@ -2,6 +2,13 @@ import { FormConfig } from "@/types/form-config";
 
 export const homeCash4MeConfig: FormConfig = {
   showTermsCheckbox: true,
+  termsText:
+    "By clicking “Submit”, I am agreeing to receive text messages. I am providing my signature expressly consenting to recurring contact from Speedy Home Selling and its Premier Partners at the number I provided regarding marketing for products or services I may be interested in, including real estate services, via live, automated, or prerecorded telephone calls, ringless voicemails, text messages, or emails. I understand that my telephone company may impose charges for these contacts, and I am not required to enter into this agreement as a condition of purchasing property, goods, or services. I understand that I can revoke this consent at any time. Terms & Conditions/Privacy Policy apply. For SMS campaigns: Text STOP to cancel and HELP for help. Msg & data rates may apply.",
+  sections: [
+    { id: "yourSituation", name: "Your Situation", icon: "📋" },
+    { id: "yourHome", name: "Your Home", icon: "🏠" },
+    { id: "aboutYou", name: "About You", icon: "🏠" },
+  ],
   steps: [
     // Type of Property
     {
@@ -9,6 +16,7 @@ export const homeCash4MeConfig: FormConfig = {
       type: "single-select-cards",
       required: true,
       columns: 5,
+      section: "yourSituation",
       question: "Type of Property",
       options: [
         {
@@ -47,6 +55,7 @@ export const homeCash4MeConfig: FormConfig = {
       id: "propertyAvailability",
       type: "single-select-cards",
       required: true,
+      section: "yourSituation",
       question: "How soon would you like to sell?",
       options: [
         {
@@ -72,6 +81,7 @@ export const homeCash4MeConfig: FormConfig = {
     {
       id: "sellingReason",
       type: "single-select-cards",
+      section: "yourSituation",
       question: "Reason for wanting to sell?",
       required: true,
       options: [
@@ -110,6 +120,7 @@ export const homeCash4MeConfig: FormConfig = {
     {
       id: "address",
       type: "address",
+      section: "yourHome",
       question: "What is the property address?",
       placeholder: "Start typing your address...",
       required: true,
@@ -123,13 +134,15 @@ export const homeCash4MeConfig: FormConfig = {
       id: "propertyListedWithRealtor",
       type: "yes-no",
       required: true,
+      section: "yourHome",
       question: "Is the property currently listed with a realtor?",
     },
 
     {
-      id: "budget_range",
+      id: "budgetRange",
       type: "dropdown",
       required: true,
+      section: "yourHome",
       question: "Estimated Home Value",
       options: [
         { value: "under_50k", label: "Under $50,000" },
@@ -151,6 +164,29 @@ export const homeCash4MeConfig: FormConfig = {
         { value: "2000_to_3000k", label: "$2,000,000 - $3,000,000" },
         { value: "over_3000k", label: "$3,000,000+" },
       ],
+    },
+    // What is your name?
+    {
+      id: "name",
+      type: "name",
+      section: "aboutYou",
+      question: "What is your name?",
+    },
+
+    // What is your email address?
+    {
+      id: "emailAddress",
+      type: "email",
+      section: "aboutYou",
+      question: "What is your email address?",
+    },
+
+    // What is your phone number?
+    {
+      id: "phoneNumber",
+      type: "phone",
+      section: "aboutYou",
+      question: "What is your phone number?",
     },
   ],
 };

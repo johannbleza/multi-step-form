@@ -18,6 +18,11 @@ import { cn } from "@/lib/utils";
 import type { StepConfig, SelectOption } from "@/types/form-config";
 import type { AddressValue } from "@/lib/validations/address-schema";
 
+export interface NameValue {
+  firstName: string;
+  lastName: string;
+}
+
 interface StepRendererProps {
   step: StepConfig;
   value: unknown;
@@ -135,8 +140,17 @@ export function StepRenderer({
           />
         )}
 
-        {/* Error Message (except for address which handles its own) */}
-        {error && step.type !== "address" && (
+        {step.type === "name" && (
+          <NameInput
+            value={value as NameValue}
+            onChange={onChange}
+            placeholder={step.placeholder}
+            error={!!error}
+          />
+        )}
+
+        {/* Error Message (except for address and name which handle their own) */}
+        {error && step.type !== "address" && step.type !== "name" && (
           <p className="text-sm text-destructive text-center">{error}</p>
         )}
       </div>
@@ -227,15 +241,43 @@ function PhoneInput({
   placeholder?: string;
   error?: boolean;
 }) {
+  const formatPhoneNumber = (input: string): string => {
+    // Remove all non-digit characters
+    const digits = input.replace(/\D/g, "");
+
+    // Limit to 10 digits
+    const limited = digits.slice(0, 10);
+
+    // Format as (XXX) XXX-XXXX
+    if (limited.length <= 3) {
+      return limited;
+    } else if (limited.length <= 6) {
+      return `(${limited.slice(0, 3)}) ${limited.slice(3)}`;
+    } else {
+      return `(${limited.slice(0, 3)}) ${limited.slice(3, 6)}-${limited.slice(6)}`;
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target.value;
+    const digits = input.replace(/\D/g, "");
+
+    // Only update if we have 10 or fewer digits
+    if (digits.length <= 10) {
+      onChange(digits);
+    }
+  };
+
   return (
     <Input
       type="tel"
-      value={value || ""}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder || "Enter your phone number"}
+      value={formatPhoneNumber(value || "")}
+      onChange={handleChange}
+      placeholder={placeholder || "(555) 123-4567"}
       className="h-14 text-lg text-center"
       autoFocus
       aria-invalid={error}
+      maxLength={14} // (XXX) XXX-XXXX = 14 characters
     />
   );
 }
@@ -260,6 +302,50 @@ function TextareaInput({
       autoFocus
       aria-invalid={error}
     />
+  );
+}
+
+function NameInput({
+  value,
+  onChange,
+  placeholder,
+  error,
+}: {
+  value: NameValue;
+  onChange: (value: unknown) => void;
+  placeholder?: string;
+  error?: boolean;
+}) {
+  const nameValue = value || { firstName: "", lastName: "" };
+
+  const handleFirstNameChange = (firstName: string) => {
+    onChange({ ...nameValue, firstName });
+  };
+
+  const handleLastNameChange = (lastName: string) => {
+    onChange({ ...nameValue, lastName });
+  };
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <Input
+        type="text"
+        value={nameValue.firstName}
+        onChange={(e) => handleFirstNameChange(e.target.value)}
+        placeholder="First Name"
+        className="h-14 text-lg text-center"
+        autoFocus
+        aria-invalid={error}
+      />
+      <Input
+        type="text"
+        value={nameValue.lastName}
+        onChange={(e) => handleLastNameChange(e.target.value)}
+        placeholder="Last Name"
+        className="h-14 text-lg text-center"
+        aria-invalid={error}
+      />
+    </div>
   );
 }
 

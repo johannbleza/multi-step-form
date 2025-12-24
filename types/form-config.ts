@@ -10,6 +10,7 @@ export enum StepInputType {
   Phone = "phone",
   Textarea = "textarea",
   Address = "address",
+  Name = "name",
   SingleSelect = "single-select",
   SingleSelectCards = "single-select-cards",
   MultiSelectCards = "multi-select-cards",
@@ -17,7 +18,6 @@ export enum StepInputType {
   Dropdown = "dropdown",
   Checkbox = "checkbox",
   Review = "review",
-  Name = "name",
 }
 
 // For backwards compatibility, also export as type
@@ -37,6 +37,16 @@ export interface SelectOption {
 }
 
 // ============================================
+// SECTION CONFIGURATION
+// ============================================
+
+export interface SectionConfig {
+  id: string;
+  name: string;
+  icon?: string; // Emoji or icon character
+}
+
+// ============================================
 // STEP CONFIGURATION
 // ============================================
 
@@ -49,6 +59,7 @@ export interface StepConfig {
   required?: boolean;
   options?: SelectOption[];
   columns?: number; // Number of columns for card layouts (1-6)
+  section?: string; // Section ID for grouping steps
   validation?: {
     min?: number;
     max?: number;
@@ -63,6 +74,7 @@ export interface StepConfig {
 
 export interface FormConfig {
   steps: StepConfig[];
+  sections?: SectionConfig[]; // Optional sections for grouping steps
   submitButtonText?: string;
   successTitle?: string;
   successMessage?: string;
@@ -83,7 +95,6 @@ export function buildSchemaFromConfig(config: FormConfig) {
 
     switch (step.type) {
       case "text":
-      case "phone":
       case "textarea":
         if (step.required) {
           shape[step.id] = z
@@ -95,6 +106,13 @@ export function buildSchemaFromConfig(config: FormConfig) {
         } else {
           shape[step.id] = z.string().optional();
         }
+        break;
+
+      case "phone":
+        shape[step.id] = z
+          .string()
+          .length(10, step.validation?.message || "Please enter a 10-digit phone number")
+          .regex(/^\d{10}$/, "Phone number must be exactly 10 digits");
         break;
 
       case "email":
@@ -164,6 +182,17 @@ export function buildSchemaFromConfig(config: FormConfig) {
             .min(1, step.validation?.message || "Please select an address"),
         });
         break;
+
+      case "name":
+        shape[step.id] = z.object({
+          firstName: z
+            .string()
+            .min(1, step.validation?.message || "First name is required"),
+          lastName: z
+            .string()
+            .min(1, step.validation?.message || "Last name is required"),
+        });
+        break;
     }
   }
 
@@ -224,6 +253,13 @@ export function buildDefaultValuesFromConfig(
           formatted: "",
         };
         break;
+
+      case "name":
+        defaults[step.id] = {
+          firstName: "",
+          lastName: "",
+        };
+        break;
     }
   }
 
@@ -246,12 +282,17 @@ export function isStepValid(
 
   switch (step.type) {
     case "text":
-    case "phone":
     case "textarea":
       if (!step.required) return true;
       return (
         typeof value === "string" && value.length >= (step.validation?.min || 1)
       );
+
+    case "phone":
+      if (typeof value !== "string") return false;
+      // Check for exactly 10 digits
+      const phoneDigits = value.replace(/\D/g, "");
+      return phoneDigits.length === 10;
 
     case "email":
       if (typeof value !== "string" || value.length === 0) return false;
@@ -280,6 +321,16 @@ export function isStepValid(
       const addr = value as { formatted?: string; streetAddress?: string };
       return Boolean(
         addr.formatted && addr.formatted.length > 0 && addr.streetAddress
+      );
+
+    case "name":
+      if (!value || typeof value !== "object") return false;
+      const name = value as { firstName?: string; lastName?: string };
+      return Boolean(
+        name.firstName &&
+          name.firstName.length > 0 &&
+          name.lastName &&
+          name.lastName.length > 0
       );
 
     case "review":
