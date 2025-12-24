@@ -12,7 +12,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { StepRenderer, ReviewStep } from "@/components/step-renderer";
+import { StepRenderer } from "@/components/step-renderer";
 import {
   type FormConfig,
   buildSchemaFromConfig,
@@ -48,19 +48,15 @@ export function MultiStepForm({
     [config]
   );
 
-  // Filter out review step if showReviewStep is false
+  // Filter out review steps (no longer supported)
   const activeSteps = useMemo(() => {
-    if (config.showReviewStep === false) {
-      return config.steps.filter((step) => step.type !== "review");
-    }
-    return config.steps;
+    return config.steps.filter((step) => step.type !== "review");
   }, [config]);
 
   const totalSteps = activeSteps.length;
   const currentStepConfig = activeSteps[currentStep];
-  const isReviewStep = currentStepConfig?.type === "review";
-  const isLastQuestionStep = currentStep === totalSteps - 1 && !isReviewStep;
-  const showTermsOnCurrentStep = isLastQuestionStep && config.showTermsCheckbox;
+  const isLastStep = currentStep === totalSteps - 1;
+  const showTermsOnCurrentStep = isLastStep && config.showTermsCheckbox;
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -85,16 +81,10 @@ export function MultiStepForm({
 
   // Validate current step
   const validateStep = async (): Promise<boolean> => {
-    if (isReviewStep) {
-      if (config.showTermsCheckbox) {
-        return await trigger("agreedToTerms");
-      }
-      return true;
-    }
     const fieldName = getCurrentFieldName();
     if (!fieldName) return true;
 
-    // If this is the last step without review and has terms checkbox, validate both
+    // If this is the last step and has terms checkbox, validate both
     if (showTermsOnCurrentStep) {
       const fieldValid = await trigger(fieldName as keyof typeof formData);
       const termsValid = await trigger("agreedToTerms");
@@ -106,16 +96,9 @@ export function MultiStepForm({
 
   // Check if current step is valid (for button state)
   const checkStepValid = (): boolean => {
-    if (isReviewStep) {
-      if (config.showTermsCheckbox) {
-        return formData["agreedToTerms"] === true;
-      }
-      return true;
-    }
-
     const stepValid = isStepValid(currentStepConfig, formData);
 
-    // If this is the last step without review and has terms checkbox, check both
+    // If this is the last step and has terms checkbox, check both
     if (showTermsOnCurrentStep) {
       return stepValid && formData["agreedToTerms"] === true;
     }
@@ -124,7 +107,8 @@ export function MultiStepForm({
   };
 
   // Navigation handlers
-  const handleNext = async () => {
+  const handleNext = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
     const isValid = await validateStep();
     if (isValid && currentStep < totalSteps - 1) {
       setCurrentStep(currentStep + 1);
@@ -135,10 +119,6 @@ export function MultiStepForm({
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
-  };
-
-  const goToStep = (stepIndex: number) => {
-    setCurrentStep(stepIndex);
   };
 
   // Form submission
@@ -252,37 +232,31 @@ export function MultiStepForm({
       </div>
 
       {/* Form Content */}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        onKeyDown={(e) => {
+          // Prevent Enter key from submitting form unless on last step
+          if (e.key === 'Enter' && currentStep < totalSteps - 1) {
+            e.preventDefault();
+          }
+        }}
+        className="space-y-8"
+      >
         {/* Render current step */}
-        {isReviewStep ? (
-          <ReviewStep
-            steps={activeSteps}
-            formData={formData}
-            onEdit={goToStep}
-            termsText={config.termsText}
-            showTermsCheckbox={config.showTermsCheckbox}
-            agreedToTerms={formData["agreedToTerms"] as boolean}
-            onTermsChange={(checked) =>
-              setValue("agreedToTerms", checked, { shouldValidate: true })
-            }
-            termsError={errors["agreedToTerms"]?.message as string}
-          />
-        ) : (
-          <StepRenderer
-            step={currentStepConfig}
-            value={formData[getCurrentFieldName()]}
-            onChange={handleFieldChange}
-            error={errors[getCurrentFieldName()]?.message as string}
-            isLastStep={isLastQuestionStep}
-            showTermsCheckbox={showTermsOnCurrentStep}
-            termsText={config.termsText}
-            agreedToTerms={formData["agreedToTerms"] as boolean}
-            onTermsChange={(checked) =>
-              setValue("agreedToTerms", checked, { shouldValidate: true })
-            }
-            termsError={errors["agreedToTerms"]?.message as string}
-          />
-        )}
+        <StepRenderer
+          step={currentStepConfig}
+          value={formData[getCurrentFieldName()]}
+          onChange={handleFieldChange}
+          error={errors[getCurrentFieldName()]?.message as string}
+          isLastStep={isLastStep}
+          showTermsCheckbox={showTermsOnCurrentStep}
+          termsText={config.termsText}
+          agreedToTerms={formData["agreedToTerms"] as boolean}
+          onTermsChange={(checked) =>
+            setValue("agreedToTerms", checked, { shouldValidate: true })
+          }
+          termsError={errors["agreedToTerms"]?.message as string}
+        />
 
         {/* Navigation Buttons */}
         <div className="flex justify-between gap-4 pt-4">
