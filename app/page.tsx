@@ -1,4 +1,5 @@
 import { MultiStepForm } from "@/components/multi-step-form";
+import { homeSellerFormConfig } from "@/config/home-seller-form";
 
 export default function Page() {
   return (
@@ -6,13 +7,13 @@ export default function Page() {
       <div className="w-full max-w-2xl">
         <div className="text-center mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
-            Sell Your Home
+            {homeSellerFormConfig.title}
           </h1>
-          <p className="text-muted-foreground">
-            Get a free property evaluation in minutes
-          </p>
+          {homeSellerFormConfig.subtitle && (
+            <p className="text-muted-foreground">{homeSellerFormConfig.subtitle}</p>
+          )}
         </div>
-        <MultiStepForm />
+        <MultiStepForm config={homeSellerFormConfig} />
       </div>
     </main>
   );
