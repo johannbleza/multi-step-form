@@ -358,32 +358,34 @@ export function MultiStepForm({
         {/* Navigation Buttons */}
         {currentStepConfig?.type === "single-select-cards" ||
         currentStepConfig?.type === "yes-no" ? (
-          // Only show Back button for single-select-cards and yes-no
-          <div className="flex justify-start gap-4 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handlePrevious}
-              disabled={currentStep === 0}
-              className="h-12 px-6"
-            >
-              <ChevronLeftIcon className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-          </div>
+          // Only show Back button for single-select-cards and yes-no (if not first step)
+          currentStep > 0 && (
+            <div className="flex justify-start gap-4 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handlePrevious}
+                className="h-12 px-6"
+              >
+                <ChevronLeftIcon className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            </div>
+          )
         ) : (
           // Show both Back and Continue/Submit for other step types
           <div className="flex justify-between gap-4 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handlePrevious}
-              disabled={currentStep === 0}
-              className="h-12 px-6"
-            >
-              <ChevronLeftIcon className="w-4 h-4 mr-2" />
-              Back
-            </Button>
+            {currentStep > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handlePrevious}
+                className="h-12 px-6"
+              >
+                <ChevronLeftIcon className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            )}
 
             {currentStep < totalSteps - 1 ? (
               <Button
