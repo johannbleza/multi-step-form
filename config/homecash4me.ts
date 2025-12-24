@@ -14,29 +14,29 @@ export const homeCash4MeConfig: FormConfig = {
         {
           iconSrc:
             "https://speedyhomeselling.com/assets/images/singlefamily.svg",
-          value: "Single Family - Owner Occupied",
+          value: "sf_owner_occupied",
           label: "Single Family - Owner Occupied",
         },
         {
           iconSrc:
             "https://speedyhomeselling.com/assets/images/singlefamily.svg",
-          value: "Single Family - Tenant Occupied",
+          value: "sf_tenant_occupied",
           label: "Single Family - Tenant Occupied",
         },
         {
           iconSrc:
             "https://speedyhomeselling.com/assets/images/singlefamily.svg",
-          value: "Single Family - Vacant",
+          value: "sf_vacant",
           label: "Single Family - Vacant",
         },
         {
           iconSrc: "https://speedyhomeselling.com/assets/images/townhouse.svg",
-          value: "Condo/ Townhouse/ Duplex",
+          value: "condo_or_townhouse",
           label: "Condo/ Townhouse/ Duplex",
         },
         {
           iconSrc: "https://speedyhomeselling.com/assets/images/mobile.svg",
-          value: "Mobile Home",
+          value: "mobile_home",
           label: "Mobile Home",
         },
       ],
@@ -44,25 +44,25 @@ export const homeCash4MeConfig: FormConfig = {
 
     // How soon would you like to sell?
     {
-      id: "timeToSell",
+      id: "propertyAvailability",
       type: "single-select-cards",
       required: true,
       question: "How soon would you like to sell?",
       options: [
         {
-          value: "As Soon As Possible",
+          value: "asap",
           label: "As Soon As Possible",
         },
         {
-          value: "Within 3 Months",
+          value: "within_3_months",
           label: "Within 3 Months",
         },
         {
-          value: "Within 6 Months",
+          value: "within_6_months",
           label: "Within 6 Months",
         },
         {
-          value: "Not Sure",
+          value: "not_sure",
           label: "Not Sure",
         },
       ],
@@ -70,37 +70,37 @@ export const homeCash4MeConfig: FormConfig = {
 
     // Reason for wanting to sell?
     {
-      id: "reason",
+      id: "sellingReason",
       type: "single-select-cards",
       question: "Reason for wanting to sell?",
       required: true,
       options: [
         {
-          value: "Relocating/Downsizing",
+          value: "relocating_or_downsizing",
           label: "Relocating/Downsizing",
         },
         {
-          value: "Financial Hardship",
+          value: "financial_hardship",
           label: "Financial Hardship",
         },
         {
-          value: "Inherited",
+          value: "inherited",
           label: "Inherited",
         },
         {
-          value: "Divorce",
+          value: "divorce",
           label: "Divorce",
         },
         {
-          value: "Repairs/Damage",
+          value: "repairs_or_damages",
           label: "Repairs/Damage",
         },
         {
-          value: "Looking for a Realtor",
+          value: "looking_for_a_realtor",
           label: "Looking for a Realtor",
         },
         {
-          value: "Research Home Metrics",
+          value: "research_home_metrics",
           label: "Research Home Metrics",
         },
       ],
@@ -116,6 +116,14 @@ export const homeCash4MeConfig: FormConfig = {
       validation: {
         message: "Please select a valid address",
       },
+    },
+
+    // Is the property currently listed with a realtor?
+    {
+      id: "propertyListedWithRealtor",
+      type: "yes-no",
+      required: true,
+      question: "Is the property currently listed with a realtor?",
     },
   ],
 };

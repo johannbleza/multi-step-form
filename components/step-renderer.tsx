@@ -427,7 +427,6 @@ function YesNoButtons({
             : "border-border"
         )}
       >
-        <span className="text-4xl">✓</span>
         <span className="text-xl font-semibold">Yes</span>
       </button>
       <button
@@ -441,7 +440,6 @@ function YesNoButtons({
             : "border-border"
         )}
       >
-        <span className="text-4xl">✗</span>
         <span className="text-xl font-semibold">No</span>
       </button>
     </div>
