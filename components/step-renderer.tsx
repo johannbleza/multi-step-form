@@ -12,8 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { cn } from "@/lib/utils";
 import type { StepConfig, SelectOption } from "@/types/form-config";
+import type { AddressValue } from "@/lib/validations/address-schema";
 
 interface StepRendererProps {
   step: StepConfig;
@@ -103,8 +105,18 @@ export function StepRenderer({ step, value, onChange, error }: StepRendererProps
           />
         )}
 
-        {/* Error Message */}
-        {error && (
+        {step.type === "address" && (
+          <AddressAutocomplete
+            value={value as AddressValue}
+            onChange={onChange}
+            placeholder={step.placeholder}
+            error={!!error}
+            errorMessage={error}
+          />
+        )}
+
+        {/* Error Message (except for address which handles its own) */}
+        {error && step.type !== "address" && (
           <p className="text-sm text-destructive text-center">{error}</p>
         )}
       </div>
@@ -417,6 +429,13 @@ export function ReviewStep({
             .join(", ");
         }
         return String(value);
+
+      case "address":
+        const addr = value as AddressValue | undefined;
+        if (addr?.formatted) {
+          return addr.formatted;
+        }
+        return "—";
 
       default:
         return String(value);

@@ -62,14 +62,13 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 4: Property Address
     {
       id: "propertyAddress",
-      type: "text",
+      type: "address",
       question: "What's your property address?",
-      description: "Enter the address of the property you're looking to sell.",
-      placeholder: "123 Main St, City, State 12345",
+      description: "Start typing to search for your address.",
+      placeholder: "Start typing your address...",
       required: true,
       validation: {
-        min: 5,
-        message: "Please enter a valid address",
+        message: "Please select a valid address",
       },
     },
 

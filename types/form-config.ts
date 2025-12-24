@@ -9,6 +9,7 @@ export type StepInputType =
   | "email"
   | "phone"
   | "textarea"
+  | "address"
   | "single-select"
   | "single-select-cards"
   | "multi-select-cards"
@@ -80,21 +81,32 @@ export function buildSchemaFromConfig(config: FormConfig) {
         if (step.required) {
           shape[step.id] = z
             .string()
-            .min(step.validation?.min || 1, step.validation?.message || "This field is required");
+            .min(
+              step.validation?.min || 1,
+              step.validation?.message || "This field is required"
+            );
         } else {
           shape[step.id] = z.string().optional();
         }
         break;
 
       case "email":
-        shape[step.id] = z.email(step.validation?.message || "Please enter a valid email");
+        shape[step.id] = z
+          .string()
+          .min(1, "Please enter your email")
+          .email(
+            step.validation?.message || "Please enter a valid email address"
+          );
         break;
 
       case "single-select":
       case "single-select-cards":
       case "dropdown":
         if (step.options && step.options.length > 0) {
-          const values = step.options.map((o) => o.value) as [string, ...string[]];
+          const values = step.options.map((o) => o.value) as [
+            string,
+            ...string[]
+          ];
           shape[step.id] = z.enum(values, {
             message: step.validation?.message || "Please select an option",
           });
@@ -103,10 +115,16 @@ export function buildSchemaFromConfig(config: FormConfig) {
 
       case "multi-select-cards":
         if (step.options && step.options.length > 0) {
-          const values = step.options.map((o) => o.value) as [string, ...string[]];
+          const values = step.options.map((o) => o.value) as [
+            string,
+            ...string[]
+          ];
           shape[step.id] = z
             .array(z.enum(values))
-            .min(step.validation?.min || 1, step.validation?.message || "Please select at least one option");
+            .min(
+              step.validation?.min || 1,
+              step.validation?.message || "Please select at least one option"
+            );
         }
         break;
 
@@ -125,6 +143,20 @@ export function buildSchemaFromConfig(config: FormConfig) {
           shape[step.id] = z.boolean();
         }
         break;
+
+      case "address":
+        shape[step.id] = z.object({
+          streetAddress: z.string().min(1, "Street address is required"),
+          city: z.string().min(1, "City is required"),
+          state: z.string().length(2, "State must be 2 characters"),
+          zipcode: z
+            .string()
+            .regex(/^\d{5}(-\d{4})?$/, "Invalid zipcode format"),
+          formatted: z
+            .string()
+            .min(1, step.validation?.message || "Please select an address"),
+        });
+        break;
     }
   }
 
@@ -142,7 +174,9 @@ export function buildSchemaFromConfig(config: FormConfig) {
 // HELPER: BUILD DEFAULT VALUES FROM CONFIG
 // ============================================
 
-export function buildDefaultValuesFromConfig(config: FormConfig): Record<string, unknown> {
+export function buildDefaultValuesFromConfig(
+  config: FormConfig
+): Record<string, unknown> {
   const defaults: Record<string, unknown> = {};
 
   for (const step of config.steps) {
@@ -173,6 +207,16 @@ export function buildDefaultValuesFromConfig(config: FormConfig): Record<string,
       case "checkbox":
         defaults[step.id] = false;
         break;
+
+      case "address":
+        defaults[step.id] = {
+          streetAddress: "",
+          city: "",
+          state: "",
+          zipcode: "",
+          formatted: "",
+        };
+        break;
     }
   }
 
@@ -198,10 +242,14 @@ export function isStepValid(
     case "phone":
     case "textarea":
       if (!step.required) return true;
-      return typeof value === "string" && value.length >= (step.validation?.min || 1);
+      return (
+        typeof value === "string" && value.length >= (step.validation?.min || 1)
+      );
 
     case "email":
-      return typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      if (typeof value !== "string" || value.length === 0) return false;
+      // Basic email validation check
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
     case "single-select":
     case "single-select-cards":
@@ -209,7 +257,9 @@ export function isStepValid(
       return value !== undefined && value !== "";
 
     case "multi-select-cards":
-      return Array.isArray(value) && value.length >= (step.validation?.min || 1);
+      return (
+        Array.isArray(value) && value.length >= (step.validation?.min || 1)
+      );
 
     case "yes-no":
       return value !== undefined;
@@ -217,6 +267,13 @@ export function isStepValid(
     case "checkbox":
       if (!step.required) return true;
       return value === true;
+
+    case "address":
+      if (!value || typeof value !== "object") return false;
+      const addr = value as { formatted?: string; streetAddress?: string };
+      return Boolean(
+        addr.formatted && addr.formatted.length > 0 && addr.streetAddress
+      );
 
     case "review":
       return true;

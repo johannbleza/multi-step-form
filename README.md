@@ -5,7 +5,7 @@ A fully dynamic, reusable multi-step form component for Next.js with shadcn/ui a
 ## Features
 
 - **Dynamic Configuration**: Define forms using a simple configuration object
-- **Multiple Input Types**: Text, email, phone, textarea, single-select cards, multi-select cards, yes/no buttons, dropdowns
+- **Multiple Input Types**: Text, email, phone, textarea, address autocomplete, single-select cards, multi-select cards, yes/no buttons, dropdowns
 - **Built-in Validation**: Zod schema generation from configuration
 - **Progress Indicator**: Visual step progress with numbered circles
 - **Review Step**: Automatic review page with edit functionality
@@ -127,7 +127,42 @@ Multi-line text input.
 }
 ```
 
-### 5. `single-select-cards` - Single Select Cards
+### 5. `address` - Address Autocomplete
+
+US address autocomplete powered by Smarty Streets API. Returns a structured address object with street, city, state, and zipcode.
+
+```typescript
+{
+  id: "propertyAddress",
+  type: "address",
+  question: "What's your property address?",
+  description: "Start typing to search for your address.",
+  placeholder: "Start typing your address...",
+  required: true,
+  validation: {
+    message: "Please select a valid address"
+  }
+}
+```
+
+**Setup Required:** Add your Smarty Streets API key to `.env.local`:
+
+```
+NEXT_PUBLIC_SMARTY_API_KEY=your_api_key_here
+```
+
+The address value is stored as an object:
+```typescript
+{
+  streetAddress: string;  // e.g., "123 Main St"
+  city: string;           // e.g., "New York"
+  state: string;          // e.g., "NY"
+  zipcode: string;        // e.g., "10001"
+  formatted: string;      // e.g., "123 Main St, New York, NY 10001"
+}
+```
+
+### 6. `single-select-cards` - Single Select Cards
 
 Large clickable cards for single selection (one per row).
 
@@ -145,7 +180,7 @@ Large clickable cards for single selection (one per row).
 }
 ```
 
-### 6. `multi-select-cards` - Multi Select Cards
+### 7. `multi-select-cards` - Multi Select Cards
 
 Grid of toggleable cards for multiple selection.
 
@@ -168,7 +203,7 @@ Grid of toggleable cards for multiple selection.
 }
 ```
 
-### 7. `yes-no` - Yes/No Buttons
+### 8. `yes-no` - Yes/No Buttons
 
 Two large buttons for boolean selection.
 
@@ -182,7 +217,7 @@ Two large buttons for boolean selection.
 }
 ```
 
-### 8. `dropdown` - Dropdown Select
+### 9. `dropdown` - Dropdown Select
 
 Standard dropdown/select component.
 
@@ -201,7 +236,7 @@ Standard dropdown/select component.
 }
 ```
 
-### 9. `review` - Review Step
+### 10. `review` - Review Step
 
 Displays all entered data with edit buttons. Should be the last step.
 
@@ -414,14 +449,21 @@ export const surveyFormConfig: FormConfig = {
 
 ```
 ├── components/
-│   ├── multi-step-form.tsx    # Main form component
-│   └── step-renderer.tsx      # Step input components
+│   ├── multi-step-form.tsx        # Main form component
+│   ├── step-renderer.tsx          # Step input components
+│   └── ui/
+│       └── address-autocomplete.tsx  # Address autocomplete component
 ├── config/
-│   └── home-seller-form.ts    # Form configuration
+│   └── home-seller-form.ts        # Form configuration
+├── hooks/
+│   └── useSmartyAutocomplete.ts   # Address autocomplete hook
+├── lib/
+│   └── validations/
+│       └── address-schema.ts      # Address Zod schema
 ├── types/
-│   └── form-config.ts         # TypeScript types & helpers
+│   └── form-config.ts             # TypeScript types & helpers
 └── app/
-    └── page.tsx               # Page using the form
+    └── page.tsx                   # Page using the form
 ```
 
 ## Dependencies
@@ -432,6 +474,8 @@ export const surveyFormConfig: FormConfig = {
 - shadcn/ui components (Button, Input, Checkbox, Select, Textarea)
 - Tailwind CSS
 - Lucide React (icons)
+- axios (for API calls)
+- use-debounce (for debounced input)
 
 ## License
 
