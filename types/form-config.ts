@@ -4,19 +4,23 @@ import { z } from "zod";
 // STEP INPUT TYPES
 // ============================================
 
-export type StepInputType =
-  | "text"
-  | "email"
-  | "phone"
-  | "textarea"
-  | "address"
-  | "single-select"
-  | "single-select-cards"
-  | "multi-select-cards"
-  | "yes-no"
-  | "dropdown"
-  | "checkbox"
-  | "review";
+export enum StepInputType {
+  Text = "text",
+  Email = "email",
+  Phone = "phone",
+  Textarea = "textarea",
+  Address = "address",
+  SingleSelect = "single-select",
+  SingleSelectCards = "single-select-cards",
+  MultiSelectCards = "multi-select-cards",
+  YesNo = "yes-no",
+  Dropdown = "dropdown",
+  Checkbox = "checkbox",
+  Review = "review",
+}
+
+// For backwards compatibility, also export as type
+export type StepInputTypeValue = `${StepInputType}`;
 
 // ============================================
 // OPTION TYPES FOR SELECT INPUTS
@@ -25,7 +29,9 @@ export type StepInputType =
 export interface SelectOption {
   value: string;
   label: string;
-  icon?: string;
+  icon?: string; // Emoji or text icon
+  iconType?: "emoji" | "image"; // Type of icon (defaults to "emoji")
+  iconSrc?: string; // URL/path for image icons
   description?: string;
 }
 
@@ -35,13 +41,13 @@ export interface SelectOption {
 
 export interface StepConfig {
   id: string;
-  type: StepInputType;
+  type: StepInputType | StepInputTypeValue;
   question: string;
   description?: string;
   placeholder?: string;
   required?: boolean;
   options?: SelectOption[];
-  columns?: number; // Number of columns for card layouts (1-4)
+  columns?: number; // Number of columns for card layouts (1-6)
   validation?: {
     min?: number;
     max?: number;

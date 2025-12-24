@@ -158,13 +158,6 @@ export function AddressAutocomplete({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Sync input value with external value changes
-  useEffect(() => {
-    if (value?.formatted && value.formatted !== inputValue) {
-      setInputValue(value.formatted);
-    }
-  }, [value?.formatted]);
-
   return (
     <div ref={containerRef} className={cn("relative w-full", className)}>
       {/* Input Field */}

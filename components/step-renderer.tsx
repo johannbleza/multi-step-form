@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon } from "lucide-react";
+import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -282,8 +283,8 @@ function SingleSelectCards({
     if (columns === 4) return "grid grid-cols-2 sm:grid-cols-4 gap-3";
     if (columns === 5) return "grid grid-cols-2 sm:grid-cols-5 gap-3";
     if (columns === 6) return "grid grid-cols-2 sm:grid-cols-6 gap-3";
-    // For any other number, use dynamic grid-cols
-    return `grid grid-cols-2 sm:grid-cols-${columns} gap-3`;
+    // Default to 2 columns for unsupported values
+    return "grid grid-cols-2 gap-3";
   };
 
   return (
@@ -302,7 +303,19 @@ function SingleSelectCards({
             columns > 1 ? "flex-col text-center" : ""
           )}
         >
-          {option.icon && <span className="text-2xl">{option.icon}</span>}
+          {/* Icon rendering */}
+          {option.iconSrc ? (
+            <Image
+              src={option.iconSrc}
+              alt={option.label}
+              width={32}
+              height={32}
+              className="object-contain"
+            />
+          ) : option.icon ? (
+            <span className="text-2xl">{option.icon}</span>
+          ) : null}
+
           <div className={columns > 1 ? "text-center" : "text-left"}>
             <span className="font-medium">{option.label}</span>
             {option.description && (
@@ -346,8 +359,8 @@ function MultiSelectCards({
     if (columns === 4) return "grid grid-cols-2 sm:grid-cols-4 gap-3";
     if (columns === 5) return "grid grid-cols-2 sm:grid-cols-5 gap-3";
     if (columns === 6) return "grid grid-cols-2 sm:grid-cols-6 gap-3";
-    // For any other number, use dynamic grid-cols
-    return `grid grid-cols-2 sm:grid-cols-${columns} gap-3`;
+    // Default to 2 columns for unsupported values
+    return "grid grid-cols-2 gap-3";
   };
 
   return (
@@ -372,7 +385,18 @@ function MultiSelectCards({
                 <CheckIcon className="w-3 h-3 text-primary-foreground" />
               </div>
             )}
-            {option.icon && <span className="text-3xl">{option.icon}</span>}
+            {/* Icon rendering */}
+            {option.iconSrc ? (
+              <Image
+                src={option.iconSrc}
+                alt={option.label}
+                width={40}
+                height={40}
+                className="object-contain"
+              />
+            ) : option.icon ? (
+              <span className="text-3xl">{option.icon}</span>
+            ) : null}
             <span className="font-medium text-sm sm:text-base">
               {option.label}
             </span>
