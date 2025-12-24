@@ -33,19 +33,25 @@ interface MultiStepFormProps {
 // MAIN COMPONENT
 // ============================================
 
-export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormProps) {
+export function MultiStepForm({
+  config,
+  onSubmit: onSubmitProp,
+}: MultiStepFormProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Build schema and defaults from config
   const schema = useMemo(() => buildSchemaFromConfig(config), [config]);
-  const defaultValues = useMemo(() => buildDefaultValuesFromConfig(config), [config]);
+  const defaultValues = useMemo(
+    () => buildDefaultValuesFromConfig(config),
+    [config]
+  );
 
   // Filter out review step if showReviewStep is false
   const activeSteps = useMemo(() => {
     if (config.showReviewStep === false) {
-      return config.steps.filter(step => step.type !== "review");
+      return config.steps.filter((step) => step.type !== "review");
     }
     return config.steps;
   }, [config]);
@@ -143,7 +149,6 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
       if (onSubmitProp) {
         await onSubmitProp(data);
       } else {
-        // Default behavior: simulate API call and log data
         await new Promise((resolve) => setTimeout(resolve, 2000));
         console.log("Form submitted:", data);
       }
@@ -159,7 +164,9 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
   const handleFieldChange = (value: unknown) => {
     const fieldName = getCurrentFieldName();
     if (fieldName) {
-      setValue(fieldName as keyof typeof formData, value, { shouldValidate: true });
+      setValue(fieldName as keyof typeof formData, value, {
+        shouldValidate: true,
+      });
     }
   };
 
@@ -214,7 +221,10 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
 
           {/* Step circles */}
           {activeSteps.map((step, index) => (
-            <div key={step.id} className="relative z-10 flex flex-col items-center">
+            <div
+              key={step.id}
+              className="relative z-10 flex flex-col items-center"
+            >
               <div
                 className={cn(
                   "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300",

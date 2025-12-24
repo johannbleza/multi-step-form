@@ -460,7 +460,7 @@ function DropdownSelect({
   return (
     <div className="flex justify-center">
       <Select value={value} onValueChange={(v) => onChange(v)}>
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="w-full px-4!">
           <SelectValue placeholder={placeholder || "Select an option"} />
         </SelectTrigger>
         <SelectContent>

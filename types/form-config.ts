@@ -17,6 +17,7 @@ export enum StepInputType {
   Dropdown = "dropdown",
   Checkbox = "checkbox",
   Review = "review",
+  Name = "name",
 }
 
 // For backwards compatibility, also export as type
