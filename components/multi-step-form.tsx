@@ -42,9 +42,19 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
   const schema = useMemo(() => buildSchemaFromConfig(config), [config]);
   const defaultValues = useMemo(() => buildDefaultValuesFromConfig(config), [config]);
 
-  const totalSteps = config.steps.length;
-  const currentStepConfig = config.steps[currentStep];
+  // Filter out review step if showReviewStep is false
+  const activeSteps = useMemo(() => {
+    if (config.showReviewStep === false) {
+      return config.steps.filter(step => step.type !== "review");
+    }
+    return config.steps;
+  }, [config]);
+
+  const totalSteps = activeSteps.length;
+  const currentStepConfig = activeSteps[currentStep];
   const isReviewStep = currentStepConfig?.type === "review";
+  const isLastQuestionStep = currentStep === totalSteps - 1 && !isReviewStep;
+  const showTermsOnCurrentStep = isLastQuestionStep && config.showTermsCheckbox;
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -77,6 +87,14 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
     }
     const fieldName = getCurrentFieldName();
     if (!fieldName) return true;
+
+    // If this is the last step without review and has terms checkbox, validate both
+    if (showTermsOnCurrentStep) {
+      const fieldValid = await trigger(fieldName as keyof typeof formData);
+      const termsValid = await trigger("agreedToTerms");
+      return fieldValid && termsValid;
+    }
+
     return await trigger(fieldName as keyof typeof formData);
   };
 
@@ -88,7 +106,15 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
       }
       return true;
     }
-    return isStepValid(currentStepConfig, formData);
+
+    const stepValid = isStepValid(currentStepConfig, formData);
+
+    // If this is the last step without review and has terms checkbox, check both
+    if (showTermsOnCurrentStep) {
+      return stepValid && formData["agreedToTerms"] === true;
+    }
+
+    return stepValid;
   };
 
   // Navigation handlers
@@ -140,7 +166,7 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
   // Success screen
   if (isSubmitted) {
     return (
-      <div className="w-full max-w-lg mx-auto px-4">
+      <div className="w-full px-4">
         <div className="flex flex-col items-center text-center space-y-6 py-12">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center animate-in zoom-in duration-300">
             <CheckIcon className="w-10 h-10 text-green-600" />
@@ -171,7 +197,7 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
   }
 
   return (
-    <div className="w-full max-w-lg mx-auto px-4">
+    <div className="w-full px-4">
       {/* Progress Section - Step Indicators */}
       <div className="mb-10">
         <div className="relative flex items-center justify-between">
@@ -187,7 +213,7 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
           />
 
           {/* Step circles */}
-          {config.steps.map((step, index) => (
+          {activeSteps.map((step, index) => (
             <div key={step.id} className="relative z-10 flex flex-col items-center">
               <div
                 className={cn(
@@ -220,7 +246,7 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
         {/* Render current step */}
         {isReviewStep ? (
           <ReviewStep
-            steps={config.steps}
+            steps={activeSteps}
             formData={formData}
             onEdit={goToStep}
             termsText={config.termsText}
@@ -237,6 +263,14 @@ export function MultiStepForm({ config, onSubmit: onSubmitProp }: MultiStepFormP
             value={formData[getCurrentFieldName()]}
             onChange={handleFieldChange}
             error={errors[getCurrentFieldName()]?.message as string}
+            isLastStep={isLastQuestionStep}
+            showTermsCheckbox={showTermsOnCurrentStep}
+            termsText={config.termsText}
+            agreedToTerms={formData["agreedToTerms"] as boolean}
+            onTermsChange={(checked) =>
+              setValue("agreedToTerms", checked, { shouldValidate: true })
+            }
+            termsError={errors["agreedToTerms"]?.message as string}
           />
         )}
 

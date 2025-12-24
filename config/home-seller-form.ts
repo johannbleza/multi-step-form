@@ -1,8 +1,6 @@
 import type { FormConfig } from "@/types/form-config";
 
 export const homeSellerFormConfig: FormConfig = {
-  title: "Sell Your Home",
-  subtitle: "Get a free property evaluation in minutes",
   submitButtonText: "Submit",
   successTitle: "Thank You!",
   successMessage:
@@ -10,6 +8,7 @@ export const homeSellerFormConfig: FormConfig = {
   showTermsCheckbox: true,
   termsText:
     "I agree to the Terms of Service and Privacy Policy. I consent to being contacted about my property inquiry.",
+  showReviewStep: false,
 
   steps: [
     // Step 1: Full Name
@@ -17,7 +16,8 @@ export const homeSellerFormConfig: FormConfig = {
       id: "fullName",
       type: "text",
       question: "What's your full name?",
-      description: "Let's start with your name so we know who we're talking to.",
+      description:
+        "Let's start with your name so we know who we're talking to.",
       placeholder: "Enter your full name",
       required: true,
       validation: {
@@ -31,7 +31,8 @@ export const homeSellerFormConfig: FormConfig = {
       id: "email",
       type: "email",
       question: "What's your email address?",
-      description: "We'll use this to send you updates about your property inquiry.",
+      description:
+        "We'll use this to send you updates about your property inquiry.",
       placeholder: "Enter your email",
       required: true,
       validation: {

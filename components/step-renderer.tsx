@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -22,9 +23,26 @@ interface StepRendererProps {
   value: unknown;
   onChange: (value: unknown) => void;
   error?: string;
+  isLastStep?: boolean;
+  showTermsCheckbox?: boolean;
+  termsText?: string;
+  agreedToTerms?: boolean;
+  onTermsChange?: (checked: boolean) => void;
+  termsError?: string;
 }
 
-export function StepRenderer({ step, value, onChange, error }: StepRendererProps) {
+export function StepRenderer({
+  step,
+  value,
+  onChange,
+  error,
+  isLastStep,
+  showTermsCheckbox,
+  termsText,
+  agreedToTerms,
+  onTermsChange,
+  termsError,
+}: StepRendererProps) {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
       {/* Question Header */}
@@ -78,6 +96,7 @@ export function StepRenderer({ step, value, onChange, error }: StepRendererProps
             options={step.options}
             value={value as string}
             onChange={onChange}
+            columns={step.columns}
           />
         )}
 
@@ -86,6 +105,7 @@ export function StepRenderer({ step, value, onChange, error }: StepRendererProps
             options={step.options}
             value={value as string[]}
             onChange={onChange}
+            columns={step.columns}
           />
         )}
 
@@ -120,6 +140,26 @@ export function StepRenderer({ step, value, onChange, error }: StepRendererProps
           <p className="text-sm text-destructive text-center">{error}</p>
         )}
       </div>
+
+      {/* Terms Checkbox on Last Step (if review is disabled) */}
+      {isLastStep && showTermsCheckbox && (
+        <div className="pt-4 border-t">
+          <label className="flex items-start space-x-3 cursor-pointer">
+            <Checkbox
+              checked={agreedToTerms}
+              onCheckedChange={(checked) => onTermsChange?.(checked === true)}
+              className="mt-0.5"
+            />
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {termsText ||
+                "I agree to the Terms of Service and Privacy Policy. I consent to being contacted."}
+            </p>
+          </label>
+          {termsError && (
+            <p className="text-sm text-destructive mt-2">{termsError}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -227,13 +267,27 @@ function SingleSelectCards({
   options,
   value,
   onChange,
+  columns = 1,
 }: {
   options: SelectOption[];
   value: string;
   onChange: (value: unknown) => void;
+  columns?: number;
 }) {
+  // Determine grid class based on columns
+  const getGridClass = () => {
+    if (columns === 1) return "flex flex-col gap-3";
+    if (columns === 2) return "grid grid-cols-2 gap-3";
+    if (columns === 3) return "grid grid-cols-2 sm:grid-cols-3 gap-3";
+    if (columns === 4) return "grid grid-cols-2 sm:grid-cols-4 gap-3";
+    if (columns === 5) return "grid grid-cols-2 sm:grid-cols-5 gap-3";
+    if (columns === 6) return "grid grid-cols-2 sm:grid-cols-6 gap-3";
+    // For any other number, use dynamic grid-cols
+    return `grid grid-cols-2 sm:grid-cols-${columns} gap-3`;
+  };
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className={getGridClass()}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -244,14 +298,17 @@ function SingleSelectCards({
             "hover:border-primary/50 hover:bg-primary/5",
             value === option.value
               ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-              : "border-border"
+              : "border-border",
+            columns > 1 ? "flex-col text-center" : ""
           )}
         >
           {option.icon && <span className="text-2xl">{option.icon}</span>}
-          <div className="text-left">
+          <div className={columns > 1 ? "text-center" : "text-left"}>
             <span className="font-medium">{option.label}</span>
             {option.description && (
-              <p className="text-sm text-muted-foreground">{option.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {option.description}
+              </p>
             )}
           </div>
         </button>
@@ -264,10 +321,12 @@ function MultiSelectCards({
   options,
   value,
   onChange,
+  columns = 2,
 }: {
   options: SelectOption[];
   value: string[];
   onChange: (value: unknown) => void;
+  columns?: number;
 }) {
   const currentValue = value || [];
 
@@ -279,8 +338,20 @@ function MultiSelectCards({
     }
   };
 
+  // Determine grid class based on columns
+  const getGridClass = () => {
+    if (columns === 1) return "flex flex-col gap-3";
+    if (columns === 2) return "grid grid-cols-2 gap-3";
+    if (columns === 3) return "grid grid-cols-2 sm:grid-cols-3 gap-3";
+    if (columns === 4) return "grid grid-cols-2 sm:grid-cols-4 gap-3";
+    if (columns === 5) return "grid grid-cols-2 sm:grid-cols-5 gap-3";
+    if (columns === 6) return "grid grid-cols-2 sm:grid-cols-6 gap-3";
+    // For any other number, use dynamic grid-cols
+    return `grid grid-cols-2 sm:grid-cols-${columns} gap-3`;
+  };
+
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className={getGridClass()}>
       {options.map((option) => {
         const isSelected = currentValue.includes(option.value);
         return (
@@ -302,7 +373,9 @@ function MultiSelectCards({
               </div>
             )}
             {option.icon && <span className="text-3xl">{option.icon}</span>}
-            <span className="font-medium text-sm sm:text-base">{option.label}</span>
+            <span className="font-medium text-sm sm:text-base">
+              {option.label}
+            </span>
           </button>
         );
       })}
@@ -365,19 +438,17 @@ function DropdownSelect({
   return (
     <div className="flex justify-center">
       <Select value={value} onValueChange={(v) => onChange(v)}>
-        <SelectTrigger className="h-16 text-lg w-full max-w-sm">
+        <SelectTrigger className="w-full">
           <SelectValue placeholder={placeholder || "Select an option"} />
         </SelectTrigger>
         <SelectContent>
-          {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value}
-              className="text-lg py-4"
-            >
-              {option.label}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            {options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
     </div>
@@ -445,7 +516,9 @@ export function ReviewStep({
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
       <div className="text-center space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-bold">Review your information</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold">
+          Review your information
+        </h2>
         <p className="text-muted-foreground">
           Please confirm everything looks correct before submitting.
         </p>

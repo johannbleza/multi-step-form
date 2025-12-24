@@ -41,6 +41,7 @@ export interface StepConfig {
   placeholder?: string;
   required?: boolean;
   options?: SelectOption[];
+  columns?: number; // Number of columns for card layouts (1-4)
   validation?: {
     min?: number;
     max?: number;
@@ -54,14 +55,13 @@ export interface StepConfig {
 // ============================================
 
 export interface FormConfig {
-  title: string;
-  subtitle?: string;
   steps: StepConfig[];
   submitButtonText?: string;
   successTitle?: string;
   successMessage?: string;
   termsText?: string;
   showTermsCheckbox?: boolean;
+  showReviewStep?: boolean;
 }
 
 // ============================================
