@@ -45,8 +45,14 @@ export function AddressAutocomplete({
   const listRef = useRef<HTMLUListElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { options, isLoading, error: apiError, search, selectOption, clearOptions } =
-    useSmartyAutocomplete();
+  const {
+    options,
+    isLoading,
+    error: apiError,
+    search,
+    selectOption,
+    clearOptions,
+  } = useSmartyAutocomplete();
 
   // Handle input change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +181,7 @@ export function AddressAutocomplete({
           placeholder={placeholder}
           disabled={disabled}
           className={cn(
-            "pl-9 pr-9 h-12 text-base",
+            "pl-9 pr-9 h-16",
             error && "border-destructive focus-visible:ring-destructive"
           )}
           autoComplete="off"
