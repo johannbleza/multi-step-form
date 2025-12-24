@@ -289,7 +289,7 @@ export function MultiStepForm() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-3">
               {PROPERTY_TYPES.map((type) => (
                 <button
                   key={type.value}
@@ -298,14 +298,14 @@ export function MultiStepForm() {
                     setValue("propertyType", type.value, { shouldValidate: true })
                   }
                   className={cn(
-                    "flex flex-col items-center justify-center gap-2 p-4 sm:p-6 rounded-xl border-2 transition-all duration-200",
+                    "flex items-center gap-4 p-4 rounded-xl border-2 transition-all duration-200",
                     "hover:border-primary/50 hover:bg-primary/5",
                     formData.propertyType === type.value
                       ? "border-primary bg-primary/10 ring-2 ring-primary/20"
                       : "border-border"
                   )}
                 >
-                  <span className="text-3xl">{type.icon}</span>
+                  <span className="text-2xl">{type.icon}</span>
                   <span className="font-medium">{type.label}</span>
                 </button>
               ))}
