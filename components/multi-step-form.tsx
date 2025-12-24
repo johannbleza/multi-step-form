@@ -12,7 +12,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -65,7 +64,6 @@ export function MultiStepForm() {
   } = form;
 
   const formData = watch();
-  const progress = (currentStep / TOTAL_STEPS) * 100;
 
   // Validate current step before proceeding
   const validateStep = async (step: number): Promise<boolean> => {
@@ -186,32 +184,45 @@ export function MultiStepForm() {
 
   return (
     <div className="w-full max-w-lg mx-auto px-4">
-      {/* Progress Section */}
-      <div className="mb-8 space-y-4">
-        {/* Step indicator dots */}
-        <div className="flex justify-center gap-2">
+      {/* Progress Section - Step Indicators */}
+      <div className="mb-10">
+        <div className="relative flex items-center justify-between">
+          {/* Connecting line (background) */}
+          <div className="absolute left-0 right-0 top-5 h-0.5 bg-border" />
+
+          {/* Connecting line (progress) */}
+          <div
+            className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-500"
+            style={{ width: `${((currentStep - 1) / (TOTAL_STEPS - 1)) * 100}%` }}
+          />
+
+          {/* Step circles */}
           {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((step) => (
-            <div
-              key={step}
-              className={cn(
-                "w-2.5 h-2.5 rounded-full transition-all duration-300",
-                step < currentStep
-                  ? "bg-primary"
-                  : step === currentStep
-                  ? "bg-primary w-6"
-                  : "bg-muted"
-              )}
-            />
+            <div key={step} className="relative z-10 flex flex-col items-center">
+              <div
+                className={cn(
+                  "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300",
+                  step < currentStep
+                    ? "bg-primary border-primary text-primary-foreground"
+                    : step === currentStep
+                    ? "bg-background border-primary text-primary"
+                    : "bg-background border-border text-muted-foreground"
+                )}
+              >
+                {step < currentStep ? (
+                  <CheckIcon className="w-5 h-5" />
+                ) : (
+                  step
+                )}
+              </div>
+            </div>
           ))}
         </div>
 
-        {/* Progress bar */}
-        <div className="space-y-1">
-          <Progress value={progress} className="h-1.5" />
-          <p className="text-center text-sm text-muted-foreground">
-            Step {currentStep} of {TOTAL_STEPS}
-          </p>
-        </div>
+        {/* Step label */}
+        <p className="text-center text-sm text-muted-foreground mt-4">
+          Step {currentStep} of {TOTAL_STEPS}
+        </p>
       </div>
 
       {/* Form Content */}
