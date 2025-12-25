@@ -1,4 +1,4 @@
-import { FormConfig } from "@/types/form-config";
+import { StepInputType, FormConfig } from "@/types/form-config";
 
 export const homeCash4MeConfig: FormConfig = {
   showTermsCheckbox: true,
@@ -13,7 +13,7 @@ export const homeCash4MeConfig: FormConfig = {
     // Type of Property
     {
       id: "propertyType",
-      type: "single-select-cards",
+      type: StepInputType.SingleSelectCards,
       required: true,
       columns: 5,
       section: "yourSituation",
@@ -53,7 +53,7 @@ export const homeCash4MeConfig: FormConfig = {
     // How soon would you like to sell?
     {
       id: "propertyAvailability",
-      type: "single-select-cards",
+      type: StepInputType.SingleSelectCards,
       required: true,
       section: "yourSituation",
       question: "How soon would you like to sell?",
@@ -80,7 +80,7 @@ export const homeCash4MeConfig: FormConfig = {
     // Reason for wanting to sell?
     {
       id: "sellingReason",
-      type: "single-select-cards",
+      type: StepInputType.SingleSelectCards,
       section: "yourSituation",
       question: "Reason for wanting to sell?",
       required: true,
@@ -119,7 +119,7 @@ export const homeCash4MeConfig: FormConfig = {
     // What is the property address?
     {
       id: "address",
-      type: "address",
+      type: StepInputType.Address,
       section: "yourHome",
       question: "What is the property address?",
       placeholder: "Start typing your address...",
@@ -132,7 +132,7 @@ export const homeCash4MeConfig: FormConfig = {
     // Is the property currently listed with a realtor?
     {
       id: "propertyListedWithRealtor",
-      type: "yes-no",
+      type: StepInputType.YesNo,
       required: true,
       section: "yourHome",
       question: "Is the property currently listed with a realtor?",
@@ -140,7 +140,7 @@ export const homeCash4MeConfig: FormConfig = {
 
     {
       id: "budgetRange",
-      type: "dropdown",
+      type: StepInputType.Dropdown,
       required: true,
       section: "yourHome",
       question: "Estimated Home Value",
@@ -168,7 +168,7 @@ export const homeCash4MeConfig: FormConfig = {
     // What is your name?
     {
       id: "name",
-      type: "name",
+      type: StepInputType.Name,
       section: "aboutYou",
       question: "What is your name?",
     },
@@ -176,7 +176,7 @@ export const homeCash4MeConfig: FormConfig = {
     // What is your email address?
     {
       id: "emailAddress",
-      type: "email",
+      type: StepInputType.Email,
       section: "aboutYou",
       question: "What is your email address?",
     },
@@ -184,7 +184,7 @@ export const homeCash4MeConfig: FormConfig = {
     // What is your phone number?
     {
       id: "phoneNumber",
-      type: "phone",
+      type: StepInputType.Phone,
       section: "aboutYou",
       question: "What is your phone number?",
     },

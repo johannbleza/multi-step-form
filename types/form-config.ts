@@ -19,9 +19,6 @@ export enum StepInputType {
   Checkbox = "checkbox",
 }
 
-// For backwards compatibility, also export as type
-export type StepInputTypeValue = `${StepInputType}`;
-
 // ============================================
 // OPTION TYPES FOR SELECT INPUTS
 // ============================================
@@ -48,7 +45,7 @@ export interface SectionConfig {
 
 export interface StepConfig {
   id: string;
-  type: StepInputType | StepInputTypeValue;
+  type: StepInputType;
   question: string;
   description?: string;
   placeholder?: string;
@@ -87,8 +84,8 @@ export function buildSchemaFromConfig(config: FormConfig) {
 
   for (const step of config.steps) {
     switch (step.type) {
-      case "text":
-      case "textarea":
+      case StepInputType.Text:
+      case StepInputType.Textarea:
         if (step.required) {
           shape[step.id] = z
             .string()
@@ -101,7 +98,7 @@ export function buildSchemaFromConfig(config: FormConfig) {
         }
         break;
 
-      case "phone":
+      case StepInputType.Phone:
         shape[step.id] = z
           .string()
           .length(
@@ -111,7 +108,7 @@ export function buildSchemaFromConfig(config: FormConfig) {
           .regex(/^\d{10}$/, "Phone number must be exactly 10 digits");
         break;
 
-      case "email":
+      case StepInputType.Email:
         shape[step.id] = z
           .string()
           .min(1, "Please enter your email")
@@ -120,9 +117,9 @@ export function buildSchemaFromConfig(config: FormConfig) {
           );
         break;
 
-      case "single-select":
-      case "single-select-cards":
-      case "dropdown":
+      case StepInputType.SingleSelect:
+      case StepInputType.SingleSelectCards:
+      case StepInputType.Dropdown:
         if (step.options && step.options.length > 0) {
           const values = step.options.map((o) => o.value) as [
             string,
@@ -134,7 +131,7 @@ export function buildSchemaFromConfig(config: FormConfig) {
         }
         break;
 
-      case "multi-select-cards":
+      case StepInputType.MultiSelectCards:
         if (step.options && step.options.length > 0) {
           const values = step.options.map((o) => o.value) as [
             string,
@@ -149,13 +146,13 @@ export function buildSchemaFromConfig(config: FormConfig) {
         }
         break;
 
-      case "yes-no":
+      case StepInputType.YesNo:
         shape[step.id] = z.boolean({
           message: step.validation?.message || "Please select an option",
         });
         break;
 
-      case "checkbox":
+      case StepInputType.Checkbox:
         if (step.required) {
           shape[step.id] = z.boolean().refine((val) => val === true, {
             message: step.validation?.message || "This field is required",
@@ -165,7 +162,7 @@ export function buildSchemaFromConfig(config: FormConfig) {
         }
         break;
 
-      case "address":
+      case StepInputType.Address:
         shape[step.id] = z.object({
           streetAddress: z.string().min(1, "Street address is required"),
           city: z.string().min(1, "City is required"),
@@ -179,7 +176,7 @@ export function buildSchemaFromConfig(config: FormConfig) {
         });
         break;
 
-      case "name":
+      case StepInputType.Name:
         shape[step.id] = z.object({
           firstName: z
             .string()
@@ -213,32 +210,32 @@ export function buildDefaultValuesFromConfig(
 
   for (const step of config.steps) {
     switch (step.type) {
-      case "text":
-      case "email":
-      case "phone":
-      case "textarea":
+      case StepInputType.Text:
+      case StepInputType.Email:
+      case StepInputType.Phone:
+      case StepInputType.Textarea:
         defaults[step.id] = "";
         break;
 
-      case "single-select":
-      case "single-select-cards":
-      case "dropdown":
+      case StepInputType.SingleSelect:
+      case StepInputType.SingleSelectCards:
+      case StepInputType.Dropdown:
         defaults[step.id] = undefined;
         break;
 
-      case "multi-select-cards":
+      case StepInputType.MultiSelectCards:
         defaults[step.id] = [];
         break;
 
-      case "yes-no":
+      case StepInputType.YesNo:
         defaults[step.id] = undefined;
         break;
 
-      case "checkbox":
+      case StepInputType.Checkbox:
         defaults[step.id] = false;
         break;
 
-      case "address":
+      case StepInputType.Address:
         defaults[step.id] = {
           streetAddress: "",
           city: "",
@@ -248,7 +245,7 @@ export function buildDefaultValuesFromConfig(
         };
         break;
 
-      case "name":
+      case StepInputType.Name:
         defaults[step.id] = {
           firstName: "",
           lastName: "",
@@ -275,49 +272,49 @@ export function isStepValid(
   const value = formData[step.id];
 
   switch (step.type) {
-    case "text":
-    case "textarea":
+    case StepInputType.Text:
+    case StepInputType.Textarea:
       if (!step.required) return true;
       return (
         typeof value === "string" && value.length >= (step.validation?.min || 1)
       );
 
-    case "phone":
+    case StepInputType.Phone:
       if (typeof value !== "string") return false;
       // Check for exactly 10 digits
       const phoneDigits = value.replace(/\D/g, "");
       return phoneDigits.length === 10;
 
-    case "email":
+    case StepInputType.Email:
       if (typeof value !== "string" || value.length === 0) return false;
       // Basic email validation check
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-    case "single-select":
-    case "single-select-cards":
-    case "dropdown":
+    case StepInputType.SingleSelect:
+    case StepInputType.SingleSelectCards:
+    case StepInputType.Dropdown:
       return value !== undefined && value !== "";
 
-    case "multi-select-cards":
+    case StepInputType.MultiSelectCards:
       return (
         Array.isArray(value) && value.length >= (step.validation?.min || 1)
       );
 
-    case "yes-no":
+    case StepInputType.YesNo:
       return value !== undefined;
 
-    case "checkbox":
+    case StepInputType.Checkbox:
       if (!step.required) return true;
       return value === true;
 
-    case "address":
+    case StepInputType.Address:
       if (!value || typeof value !== "object") return false;
       const addr = value as { formatted?: string; streetAddress?: string };
       return Boolean(
         addr.formatted && addr.formatted.length > 0 && addr.streetAddress
       );
 
-    case "name":
+    case StepInputType.Name:
       if (!value || typeof value !== "object") return false;
       const name = value as { firstName?: string; lastName?: string };
       return Boolean(

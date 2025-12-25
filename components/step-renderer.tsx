@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { cn } from "@/lib/utils";
-import type { StepConfig, SelectOption } from "@/types/form-config";
+import { StepInputType, type StepConfig, type SelectOption } from "@/types/form-config";
 import type { AddressValue } from "@/lib/validations/address-schema";
 
 export interface NameValue {
@@ -60,7 +60,7 @@ export function StepRenderer({
 
       {/* Input Based on Type */}
       <div className="space-y-2">
-        {step.type === "text" && (
+        {step.type === StepInputType.Text && (
           <TextInput
             value={value as string}
             onChange={onChange}
@@ -69,7 +69,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "email" && (
+        {step.type === StepInputType.Email && (
           <EmailInput
             value={value as string}
             onChange={onChange}
@@ -78,7 +78,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "phone" && (
+        {step.type === StepInputType.Phone && (
           <PhoneInput
             value={value as string}
             onChange={onChange}
@@ -87,7 +87,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "textarea" && (
+        {step.type === StepInputType.Textarea && (
           <TextareaInput
             value={value as string}
             onChange={onChange}
@@ -96,7 +96,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "single-select-cards" && step.options && (
+        {step.type === StepInputType.SingleSelectCards && step.options && (
           <SingleSelectCards
             options={step.options}
             value={value as string}
@@ -105,7 +105,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "multi-select-cards" && step.options && (
+        {step.type === StepInputType.MultiSelectCards && step.options && (
           <MultiSelectCards
             options={step.options}
             value={value as string[]}
@@ -114,14 +114,14 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "yes-no" && (
+        {step.type === StepInputType.YesNo && (
           <YesNoButtons
             value={value as boolean | undefined}
             onChange={onChange}
           />
         )}
 
-        {step.type === "dropdown" && step.options && (
+        {step.type === StepInputType.Dropdown && step.options && (
           <DropdownSelect
             options={step.options}
             value={value as string}
@@ -130,7 +130,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "address" && (
+        {step.type === StepInputType.Address && (
           <AddressAutocomplete
             value={value as AddressValue}
             onChange={onChange}
@@ -140,7 +140,7 @@ export function StepRenderer({
           />
         )}
 
-        {step.type === "name" && (
+        {step.type === StepInputType.Name && (
           <NameInput
             value={value as NameValue}
             onChange={onChange}
@@ -150,7 +150,7 @@ export function StepRenderer({
         )}
 
         {/* Error Message (except for address and name which handle their own) */}
-        {error && step.type !== "address" && step.type !== "name" && (
+        {error && step.type !== StepInputType.Address && step.type !== StepInputType.Name && (
           <p className="text-sm text-destructive text-center">{error}</p>
         )}
       </div>

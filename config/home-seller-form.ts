@@ -1,4 +1,4 @@
-import type { FormConfig } from "@/types/form-config";
+import { StepInputType, type FormConfig } from "@/types/form-config";
 
 export const homeSellerFormConfig: FormConfig = {
   submitButtonText: "Submit",
@@ -13,7 +13,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 1: Full Name
     {
       id: "fullName",
-      type: "text",
+      type: StepInputType.Text,
       question: "What's your full name?",
       description:
         "Let's start with your name so we know who we're talking to.",
@@ -28,7 +28,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 2: Email
     {
       id: "email",
-      type: "email",
+      type: StepInputType.Email,
       question: "What's your email address?",
       description:
         "We'll use this to send you updates about your property inquiry.",
@@ -42,7 +42,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 3: Property Type
     {
       id: "propertyType",
-      type: "single-select-cards",
+      type: StepInputType.SingleSelectCards,
       question: "What type of property are you selling?",
       description: "Select the option that best describes your property.",
       required: true,
@@ -62,7 +62,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 4: Property Address
     {
       id: "propertyAddress",
-      type: "address",
+      type: StepInputType.Address,
       question: "What's your property address?",
       description: "Start typing to search for your address.",
       placeholder: "Start typing your address...",
@@ -75,7 +75,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 5: Primary Residence
     {
       id: "isPrimaryResidence",
-      type: "yes-no",
+      type: StepInputType.YesNo,
       question: "Is this your primary residence?",
       description: "Let us know if you currently live in this property.",
       required: true,
@@ -87,7 +87,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 6: Contact Methods
     {
       id: "contactMethods",
-      type: "multi-select-cards",
+      type: StepInputType.MultiSelectCards,
       question: "How would you like us to contact you?",
       description: "Select all the ways you'd prefer to hear from us.",
       required: true,
@@ -106,7 +106,7 @@ export const homeSellerFormConfig: FormConfig = {
     // Step 7: Timeline
     {
       id: "sellTimeline",
-      type: "dropdown",
+      type: StepInputType.Dropdown,
       question: "When would you ideally like to sell?",
       description: "This helps us understand your timeline better.",
       placeholder: "Select your timeline",

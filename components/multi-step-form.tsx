@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { StepRenderer } from "@/components/step-renderer";
 import {
+  StepInputType,
   type FormConfig,
   buildSchemaFromConfig,
   buildDefaultValuesFromConfig,
@@ -162,8 +163,8 @@ export function MultiStepForm({
 
       // Auto-advance for single-select-cards and yes-no
       if (
-        currentStepConfig?.type === "single-select-cards" ||
-        currentStepConfig?.type === "yes-no"
+        currentStepConfig?.type === StepInputType.SingleSelectCards ||
+        currentStepConfig?.type === StepInputType.YesNo
       ) {
         // Wait a brief moment for the selection animation
         setTimeout(async () => {
@@ -345,8 +346,8 @@ export function MultiStepForm({
         />
 
         {/* Navigation Buttons */}
-        {currentStepConfig?.type === "single-select-cards" ||
-        currentStepConfig?.type === "yes-no" ? (
+        {currentStepConfig?.type === StepInputType.SingleSelectCards ||
+        currentStepConfig?.type === StepInputType.YesNo ? (
           // Only show Back button for single-select-cards and yes-no (if not first step)
           currentStep > 0 && (
             <div className="flex justify-start gap-4 pt-4">
