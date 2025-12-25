@@ -222,18 +222,19 @@ export function MultiStepForm({
             {/* Section-based progress */}
             <div className="relative flex items-center justify-between">
               {/* Connecting line (background) */}
-              <div className="absolute left-0 right-0 top-5 h-0.5 bg-border" />
+              <div className="absolute top-5 h-0.5 bg-border" style={{ left: '20px', right: '20px' }} />
 
               {/* Connecting line (progress) */}
               <div
-                className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-500"
+                className="absolute top-5 h-0.5 bg-primary transition-all duration-500"
                 style={{
+                  left: '20px',
                   width:
                     sections.length > 1
-                      ? `${
-                          (currentSectionIndex / (sections.length - 1)) * 100
-                        }%`
-                      : "100%",
+                      ? `calc((100% - 40px) * ${
+                          currentSectionIndex / (sections.length - 1)
+                        })`
+                      : "calc(100% - 40px)",
                 }}
               />
 
@@ -284,13 +285,14 @@ export function MultiStepForm({
             {/* Step-based progress (fallback when no sections) */}
             <div className="relative flex items-center justify-between">
               {/* Connecting line (background) */}
-              <div className="absolute left-0 right-0 top-5 h-0.5 bg-border" />
+              <div className="absolute top-5 h-0.5 bg-border" style={{ left: '20px', right: '20px' }} />
 
               {/* Connecting line (progress) */}
               <div
-                className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-500"
+                className="absolute top-5 h-0.5 bg-primary transition-all duration-500"
                 style={{
-                  width: `${(currentStep / (totalSteps - 1)) * 100}%`,
+                  left: '20px',
+                  width: `calc((100% - 40px) * ${currentStep / (totalSteps - 1)})`,
                 }}
               />
 
@@ -329,16 +331,7 @@ export function MultiStepForm({
       </div>
 
       {/* Form Content */}
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={(e) => {
-          // Prevent Enter key from submitting form unless on last step
-          if (e.key === "Enter" && currentStep < totalSteps - 1) {
-            e.preventDefault();
-          }
-        }}
-        className="space-y-8"
-      >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
         {/* Render current step */}
         <StepRenderer
           step={currentStepConfig}

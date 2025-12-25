@@ -43,7 +43,6 @@ export interface SelectOption {
 export interface SectionConfig {
   id: string;
   name: string;
-  icon?: string; // Emoji or icon character
 }
 
 // ============================================
@@ -111,7 +110,10 @@ export function buildSchemaFromConfig(config: FormConfig) {
       case "phone":
         shape[step.id] = z
           .string()
-          .length(10, step.validation?.message || "Please enter a 10-digit phone number")
+          .length(
+            10,
+            step.validation?.message || "Please enter a 10-digit phone number"
+          )
           .regex(/^\d{10}$/, "Phone number must be exactly 10 digits");
         break;
 

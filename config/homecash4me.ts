@@ -5,9 +5,9 @@ export const homeCash4MeConfig: FormConfig = {
   termsText:
     "By clicking “Submit”, I am agreeing to receive text messages. I am providing my signature expressly consenting to recurring contact from Speedy Home Selling and its Premier Partners at the number I provided regarding marketing for products or services I may be interested in, including real estate services, via live, automated, or prerecorded telephone calls, ringless voicemails, text messages, or emails. I understand that my telephone company may impose charges for these contacts, and I am not required to enter into this agreement as a condition of purchasing property, goods, or services. I understand that I can revoke this consent at any time. Terms & Conditions/Privacy Policy apply. For SMS campaigns: Text STOP to cancel and HELP for help. Msg & data rates may apply.",
   sections: [
-    { id: "yourSituation", name: "Your Situation", icon: "📋" },
-    { id: "yourHome", name: "Your Home", icon: "🏠" },
-    { id: "aboutYou", name: "About You", icon: "🏠" },
+    { id: "yourSituation", name: "Your Situation" },
+    { id: "yourHome", name: "Your Home" },
+    { id: "aboutYou", name: "About You" },
   ],
   steps: [
     // Type of Property
