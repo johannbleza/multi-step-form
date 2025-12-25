@@ -8,7 +8,6 @@ export const homeSellerFormConfig: FormConfig = {
   showTermsCheckbox: true,
   termsText:
     "I agree to the Terms of Service and Privacy Policy. I consent to being contacted about my property inquiry.",
-  showReviewStep: false,
 
   steps: [
     // Step 1: Full Name
@@ -48,12 +47,12 @@ export const homeSellerFormConfig: FormConfig = {
       description: "Select the option that best describes your property.",
       required: true,
       options: [
-        { value: "house", label: "House", icon: "🏠" },
-        { value: "condo", label: "Condo", icon: "🏢" },
-        { value: "townhouse", label: "Townhouse", icon: "🏘️" },
-        { value: "apartment", label: "Apartment", icon: "🏬" },
-        { value: "land", label: "Land", icon: "🌳" },
-        { value: "other", label: "Other", icon: "🏗️" },
+        { value: "house", label: "House" },
+        { value: "condo", label: "Condo" },
+        { value: "townhouse", label: "Townhouse" },
+        { value: "apartment", label: "Apartment" },
+        { value: "land", label: "Land" },
+        { value: "other", label: "Other" },
       ],
       validation: {
         message: "Please select a property type",
@@ -93,10 +92,10 @@ export const homeSellerFormConfig: FormConfig = {
       description: "Select all the ways you'd prefer to hear from us.",
       required: true,
       options: [
-        { value: "email", label: "Email", icon: "✉️" },
-        { value: "phone", label: "Phone Call", icon: "📞" },
-        { value: "text", label: "Text Message", icon: "💬" },
-        { value: "mail", label: "Mail", icon: "📬" },
+        { value: "email", label: "Email" },
+        { value: "phone", label: "Phone Call" },
+        { value: "text", label: "Text Message" },
+        { value: "mail", label: "Mail" },
       ],
       validation: {
         min: 1,
@@ -122,14 +121,6 @@ export const homeSellerFormConfig: FormConfig = {
       validation: {
         message: "Please select a timeline",
       },
-    },
-
-    // Step 8: Review
-    {
-      id: "review",
-      type: "review",
-      question: "Review your information",
-      description: "Please confirm everything looks correct before submitting.",
     },
   ],
 };

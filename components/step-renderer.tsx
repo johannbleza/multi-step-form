@@ -155,7 +155,7 @@ export function StepRenderer({
         )}
       </div>
 
-      {/* Terms Checkbox on Last Step (if review is disabled) */}
+      {/* Terms Checkbox on Last Step */}
       {isLastStep && showTermsCheckbox && (
         <div className="pt-4 border-t">
           <label className="flex items-start space-x-3 cursor-pointer">
@@ -164,7 +164,7 @@ export function StepRenderer({
               onCheckedChange={(checked) => onTermsChange?.(checked === true)}
               className="mt-0.5"
             />
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed">
               {termsText ||
                 "I agree to the Terms of Service and Privacy Policy. I consent to being contacted."}
             </p>
@@ -254,7 +254,9 @@ function PhoneInput({
     } else if (limited.length <= 6) {
       return `(${limited.slice(0, 3)}) ${limited.slice(3)}`;
     } else {
-      return `(${limited.slice(0, 3)}) ${limited.slice(3, 6)}-${limited.slice(6)}`;
+      return `(${limited.slice(0, 3)}) ${limited.slice(3, 6)}-${limited.slice(
+        6
+      )}`;
     }
   };
 
@@ -389,7 +391,7 @@ function SingleSelectCards({
           )}
         >
           {/* Icon rendering */}
-          {option.iconSrc ? (
+          {option.iconSrc && (
             <Image
               src={option.iconSrc}
               alt={option.label}
@@ -397,9 +399,7 @@ function SingleSelectCards({
               height={32}
               className="object-contain"
             />
-          ) : option.icon ? (
-            <span className="text-2xl">{option.icon}</span>
-          ) : null}
+          )}
 
           <div className={columns > 1 ? "text-center" : "text-left"}>
             <span className="font-medium">{option.label}</span>
@@ -471,7 +471,7 @@ function MultiSelectCards({
               </div>
             )}
             {/* Icon rendering */}
-            {option.iconSrc ? (
+            {option.iconSrc && (
               <Image
                 src={option.iconSrc}
                 alt={option.label}
@@ -479,9 +479,7 @@ function MultiSelectCards({
                 height={40}
                 className="object-contain"
               />
-            ) : option.icon ? (
-              <span className="text-3xl">{option.icon}</span>
-            ) : null}
+            )}
             <span className="font-medium text-sm sm:text-base">
               {option.label}
             </span>
@@ -561,4 +559,3 @@ function DropdownSelect({
     </div>
   );
 }
-

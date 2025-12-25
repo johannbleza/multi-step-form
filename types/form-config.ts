@@ -17,7 +17,6 @@ export enum StepInputType {
   YesNo = "yes-no",
   Dropdown = "dropdown",
   Checkbox = "checkbox",
-  Review = "review",
 }
 
 // For backwards compatibility, also export as type
@@ -30,8 +29,6 @@ export type StepInputTypeValue = `${StepInputType}`;
 export interface SelectOption {
   value: string;
   label: string;
-  icon?: string; // Emoji or text icon
-  iconType?: "emoji" | "image"; // Type of icon (defaults to "emoji")
   iconSrc?: string; // URL/path for image icons
   description?: string;
 }
@@ -79,7 +76,6 @@ export interface FormConfig {
   successMessage?: string;
   termsText?: string;
   showTermsCheckbox?: boolean;
-  showReviewStep?: boolean;
 }
 
 // ============================================
@@ -90,8 +86,6 @@ export function buildSchemaFromConfig(config: FormConfig) {
   const shape: Record<string, z.ZodTypeAny> = {};
 
   for (const step of config.steps) {
-    if (step.type === "review") continue;
-
     switch (step.type) {
       case "text":
       case "textarea":
@@ -218,8 +212,6 @@ export function buildDefaultValuesFromConfig(
   const defaults: Record<string, unknown> = {};
 
   for (const step of config.steps) {
-    if (step.type === "review") continue;
-
     switch (step.type) {
       case "text":
       case "email":
@@ -334,9 +326,6 @@ export function isStepValid(
           name.lastName &&
           name.lastName.length > 0
       );
-
-    case "review":
-      return true;
 
     default:
       return true;

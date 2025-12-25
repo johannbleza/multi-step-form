@@ -48,11 +48,7 @@ export function MultiStepForm({
     [config]
   );
 
-  // Filter out review steps (no longer supported)
-  const activeSteps = useMemo(() => {
-    return config.steps.filter((step) => step.type !== "review");
-  }, [config]);
-
+  const activeSteps = config.steps;
   const totalSteps = activeSteps.length;
   const currentStepConfig = activeSteps[currentStep];
   const isLastStep = currentStep === totalSteps - 1;
